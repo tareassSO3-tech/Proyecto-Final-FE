@@ -1,0 +1,68 @@
+SW4
+
+enable
+conf t
+hostname SW4
+banner motd #Manuel Eduardo Maria 2026-0519 #
+no ip domain-lookup
+
+vlan 6
+name WIFI
+vlan 7
+name nativa
+vlan 777
+name blackhole
+exit
+
+ip dhcp snooping 
+ip dhcp snooping vlan 6,7
+no ip dhcp snooping information option
+ip arp inspection vlan 6,7
+
+interface gi0/2
+switchport mode access 
+switchport access vlan 6
+switchport port-security
+switchport port-security maximum 5
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+
+interface range f0/2-3
+switchport mode access
+switchport access vlan 6
+switchport port-security
+switchport port-security maximum 5
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+
+interface g0/1
+ip dhcp snooping trust
+ip arp inspection trust
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6,7
+switchport nonegotiate
+no shutdown
+exit
+
+interface fa0/1
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+
+interface range f0/4-24
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
