@@ -1,0 +1,103 @@
+SW3
+
+enable
+conf t
+hostname SW3
+banner motd #Manuel Eduardo Maria 2026-0519#
+no ip domain-lookup
+
+vlan 2
+name Servidores
+vlan 3
+name Empleados
+vlan 4
+name Finanzas
+vlan 5
+name TI
+vlan 7
+name nativa
+vlan 777
+name blackhole
+
+interface range gi0/1-2
+channel-group 1 mode passive
+shutdown
+
+interface po1
+switchport mode trunk 
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2,3,4,5,6,7
+switchport nonegotiate
+no shutdown
+exit
+
+
+interface range f0/1-3
+description vlan servidores
+switchport mode access 
+switchport access vlan 2
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown 
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown 
+exit
+
+interface range f0/4-6
+description vlan empleados
+switchport mode access
+switchport access vlan 3
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+
+interface f0/9
+description vlan finanzas
+switchport mode access
+switchport access vlan 4
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+
+interface f0/12
+description vlan TI
+switchport mode access
+switchport access vlan 5
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+
+interface range fa0/7-8
+switchport mode access 
+switchport access vlan 777
+shutdown
+exit
+
+interface range fa0/10-11
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+
+interface range fa0/13-24
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
