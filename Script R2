@@ -1,0 +1,49 @@
+R2
+
+enable
+conf t
+hostname R2
+banner motd #Manuel Eduardo Maria 2026-0519#
+no ip domain-lookup
+
+interface g0/1
+no shutdown
+exit
+
+interface g0/1.500
+encapsulation dot1q 500
+ip address 5.19.75.35 255.255.255.224
+description VLAN500
+standby version 2
+standby 500 ip 5.19.75.33
+standby 500 priority 150
+standby 500 preempt
+ip helper-address 5.19.75.105
+no shutdown
+exit
+
+interface g0/1.300
+encapsulation dot1q 300
+ip address 5.19.64.3 255.255.248.0
+description VLAN300
+standby version 2
+standby 300 ip 5.19.64.1
+standby 300 priority 150
+standby 300 preempt
+ip helper-address 5.19.75.105
+no shutdown
+exit
+
+interface gi0/1.999
+encapsulation dot1q 999 native
+exit
+
+interface g0/1/0
+ip address 5.19.75.106 255.255.255.252
+description conexion a R3
+no shutdown
+exit
+
+ip route 5.19.75.100 255.255.255.252 5.19.75.105
+ip route 0.0.0.0 0.0.0.0 5.19.75.105
+
