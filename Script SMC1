@@ -1,0 +1,114 @@
+SMC1
+
+enable
+conf t
+hostname SMC1
+banner motd #Manuel Eduardo Maria 2026-0519#
+no ip domain-lookup
+
+ip domain-name itla.local
+crypto key generate rsa general-keys modulus 2048
+username Admin secret Cisco123
+username 20260519 secret Cisco123
+ip ssh version 2
+line vty 0 15 
+transport input ssh 
+login local
+exit
+
+ip routing 
+
+vlan 2
+name Servidores
+vlan 3
+name Empleados 
+vlan 4
+name Finanzas
+vlan 5
+name TI 
+vlan 6 
+name WIFI
+vlan 7 
+name nativa
+vlan 777
+name blackhole
+
+interface vlan 2 
+description VLAN SERVIDORES
+ip address 5.19.74.129 255.255.255.128
+ip helper-address 5.19.75.97
+no shutdown 
+exit
+
+interface vlan 3
+description VLAN EMPLEADOS
+ip address 5.19.74.1 255.255.255.128
+ip helper-address 5.19.75.97
+no shutdown
+exit
+
+interface vlan 4
+description VLAN FINANZAS
+ip address 5.19.75.1 255.255.255.224
+ip helper-address 5.19.75.97
+no shutdown
+exit
+
+interface vlan 5
+description VLAN TI
+ip address 5.19.75.65 255.255.255.224
+ip helper-address 5.19.75.97
+no shutdown
+exit
+
+interface vlan 6
+description VLAN WIFI
+ip address 5.19.72.1 255.255.254.0
+ip helper-address 5.19.75.97
+no shutdown
+exit
+
+interface range gi1/0/22-23
+channel-group 1 mode active
+shutdown
+exit
+
+interface po1
+switchport mode trunk 
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2,3,4,5,6,7
+switchport nonegotiate
+no shutdown
+exit
+
+interface g1/0/24 
+switchport mode trunk 
+switchport trunk native vlan 7
+switchport trunk allowed vlan 6,7
+switchport nonegotiate
+no shutdown 
+exit
+
+interface range gi1/0/1-21
+shutdown
+switchport mode access 
+switchport access vlan 777
+exit
+
+interface range gi1/1/2-4
+shutdown
+switchport mode access
+switchport access vlan 777
+exit
+
+interface g1/1/1
+no switchport
+ip address 5.19.75.98 255.255.255.252
+description conexion a R3
+no shutdown
+exit
+
+ip route 5.19.75.32 255.255.255.224 5.19.75.97
+ip route 5.19.64.0 255.255.248.0 5.19.75.97
+ip route 0.0.0.0 0.0.0.0 5.19.75.97
+
