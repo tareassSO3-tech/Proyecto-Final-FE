@@ -1,0 +1,255 @@
+SMC1
+Current configuration : 4404 bytes
+!
+version 16.3.2
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SMC1
+!
+!
+no profinet
+!
+!
+!
+!
+!
+!
+no ip cef
+ip routing
+!
+no ipv6 cef
+!
+!
+!
+username 20260519 secret 5 $1$mERr$RldxcCZEZsTFTETUyRaA50
+username Admin secret 5 $1$mERr$RldxcCZEZsTFTETUyRaA50
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip dhcp snooping vlan 2-7
+no ip dhcp snooping information option
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name itla.local
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 2-7 priority 24576
+!
+!
+!
+!
+!
+!
+interface Port-channel2
+ description PO2 A SW3
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 2-5,7
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/1
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/2
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/3
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/4
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/5
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/6
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/7
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/8
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/9
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/10
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/11
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/12
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/13
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/14
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/15
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/16
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/17
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/18
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/19
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/20
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/21
+ switchport access vlan 7
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/22
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 2-5,7
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface GigabitEthernet1/0/23
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 2-5,7
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface GigabitEthernet1/0/24
+ description TRUNK A SW4
+ ip dhcp snooping trust
+ switchport trunk native vlan 7
+ switchport trunk allowed vlan 6-7
+ switchport mode trunk
+ ip arp inspection trust
+!
+interface GigabitEthernet1/1/1
+ description ENLACE A R3-DHCP
+ no switchport
+ ip address 5.19.75.98 255.255.255.252
+!
+interface GigabitEthernet1/1/2
+!
+interface GigabitEthernet1/1/3
+!
+interface GigabitEthernet1/1/4
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan2
+ description VLAN SERVIDORES
+ mac-address 000a.f36b.7501
+ ip address 5.19.74.129 255.255.255.128
+ ip helper-address 5.19.75.97
+!
+interface Vlan3
+ description VLAN EMPLEADOS
+ mac-address 000a.f36b.7502
+ ip address 5.19.74.1 255.255.255.128
+ ip helper-address 5.19.75.97
+!
+interface Vlan4
+ description VLAN FINANZAS
+ mac-address 000a.f36b.7503
+ ip address 5.19.75.1 255.255.255.224
+ ip helper-address 5.19.75.97
+!
+interface Vlan5
+ description VLAN TI
+ mac-address 000a.f36b.7504
+ ip address 5.19.75.65 255.255.255.224
+ ip helper-address 5.19.75.97
+!
+interface Vlan6
+ description VLAN WIFI
+ mac-address 000a.f36b.7505
+ ip address 5.19.72.1 255.255.254.0
+ ip helper-address 5.19.75.97
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 5.19.75.97 
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C Manuel Eduardo Maria 2026-0519 ^C
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
