@@ -28,4 +28,56 @@
 | Enlace | Red / Prefijo | Máscara | Dispositivo A (Interfaz / IP) | Dispositivo B (Interfaz / IP) |
 | :--- | :--- | :--- | :--- | :--- |
 | **R3-DHCP ↔ SMC1** | `5.19.75.96/30` | `255.255.255.252` | `R3-DHCP` (`g0/2/0`): `5.19.75.97` | `SMC1` (`g1/1/1`): `5.19.75.98` |
-|
+| **R3-DHCP ↔ R1** | `5.19.75.100/30` | `255.255.255.252` | `R3-DHCP` (`g0/0/0`): `5.19.75.101` | `R1` (`g0/0/0`): `5.19.75.102` |
+| **R3-DHCP ↔ R2** | `5.19.75.104/30` | `255.255.255.252` | `R3-DHCP` (`g0/1/0`): `5.19.75.105` | `R2` (`g0/1/0`): `5.19.75.106` |
+| **R3-DHCP ↔ ISP** | `209.165.200.224/29` | `255.255.255.248` | `R3-DHCP` (`g0/3/0`): `.225` | `ISP` (`g0/0/0`): `209.165.200.226` |
+
+---
+
+## 3. Direccionamiento por Dispositivo
+
+### `R1` (Router Standby HSRP)
+| Interfaz | VLAN / Descripción | Dirección IP | Máscara | Detalles |
+| :--- | :--- | :--- | :--- | :--- |
+| `g0/0.300` | VLAN 300 (Docentes/Estudiantes) | `5.19.64.2` | `255.255.248.0` | HSRP v2 VIP `5.19.64.1` \| Helper `5.19.75.101` |
+| `g0/0.500` | VLAN 500 (Académicos) | `5.19.75.34` | `255.255.255.224` | HSRP v2 VIP `5.19.75.33` \| Helper `5.19.75.101` |
+| `g0/0.999` | VLAN 999 (Nativa) | Sin IP | — | `encapsulation dot1q 999 native` |
+| `g0/0/0` | Enlace P2P hacia `R3-DHCP` | `5.19.75.102` | `255.255.255.252` | Enlace serial/routed |
+
+### `R2` (Router Activo HSRP)
+| Interfaz | VLAN / Descripción | Dirección IP | Máscara | Detalles |
+| :--- | :--- | :--- | :--- | :--- |
+| `g0/1.300` | VLAN 300 (Docentes/Estudiantes) | `5.19.64.3` | `255.255.248.0` | HSRP v2 VIP `5.19.64.1` (`priority 150`, `preempt`) \| Helper `5.19.75.105` |
+| `g0/1.500` | VLAN 500 (Académicos) | `5.19.75.35` | `255.255.255.224` | HSRP v2 VIP `5.19.75.33` (`priority 150`, `preempt`) \| Helper `5.19.75.105` |
+| `g0/1.999` | VLAN 999 (Nativa) | Sin IP | — | `encapsulation dot1q 999 native` |
+| `g0/1/0` | Enlace P2P hacia `R3-DHCP` | `5.19.75.106` | `255.255.255.252` | Enlace serial/routed |
+
+### `R3-DHCP` (Router Central y Servidor DHCP)
+| Interfaz | Descripción | Dirección IP | Máscara |
+| :--- | :--- | :--- | :--- |
+| `g0/0/0` | Conexión hacia `R1` | `5.19.75.101` | `255.255.255.252` |
+| `g0/1/0` | Conexión hacia `R2` | `5.19.75.105` | `255.255.255.252` |
+| `g0/2/0` | Conexión hacia `SMC1` | `5.19.75.97` | `255.255.255.252` |
+
+### `SMC1` (Switch Multicapa Core)
+| Interfaz | VLAN / Descripción | Dirección IP | Máscara | Detalles |
+| :--- | :--- | :--- | :--- | :--- |
+| `Vlan2` | VLAN Servidores | `5.19.74.129` | `255.255.255.128` | `ip helper-address 5.19.75.97` |
+| `Vlan3` | VLAN Empleados | `5.19.74.1` | `255.255.255.128` | `ip helper-address 5.19.75.97` |
+| `Vlan4` | VLAN Finanzas | `5.19.75.1` | `255.255.255.224` | `ip helper-address 5.19.75.97` |
+| `Vlan5` | VLAN TI | `5.19.75.65` | `255.255.255.224` | `ip helper-address 5.19.75.97` |
+| `Vlan6` | VLAN WIFI | `5.19.72.1` | `255.255.254.0` | `ip helper-address 5.19.75.97` |
+| `g1/1/1` | Enlace Routed hacia `R3-DHCP` | `5.19.75.98` | `255.255.255.252` | `no switchport` |
+| `Po1` (`g1/0/22-23`) | EtherChannel LACP hacia `SW3` | Trunk | — | Nativa VLAN 7 \| Permitidas `2,3,4,5,6,7` |
+| `g1/0/24` | Troncal hacia `SW4` | Trunk | — | Nativa VLAN 7 \| Permitidas `6,7` |
+
+---
+
+## 4. Servidores e Infraestructura Adicional (Topología)
+
+| Dispositivo | Dirección IP | Red / Subred | Rol |
+| :--- | :--- | :--- | :--- |
+| **Server-PT MAIL** | `5.19.74.130` | `5.19.74.128/25` (VLAN 2) | Correo interno |
+| **Server-PT DNS-WEB_INTRANET** | `5.19.74.131` | `5.19.74.128/25` (VLAN 2) | DNS principal y Web/Intranet |
+| **Server-PT FTP** | `5.19.74.132` | `5.19.74.128/25` (VLAN 2) | Transferencia de archivos |
+| **Server-PT Google** | `8.8.8.8` | `8.8.8.0/24` (ISP) | Prueba de conectividad externa |
