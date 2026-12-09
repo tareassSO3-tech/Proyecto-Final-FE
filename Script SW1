@@ -1,0 +1,76 @@
+SW1
+
+enable
+conf t
+hostname SW1
+banner motd #Manuel Eduardo Maria 2026-0519#
+no ip domain-lookup
+
+vlan 500
+name Academicos
+vlan 300 
+name Docentes/Estudiantes
+vlan 777 
+name BlackHole
+vlan 999
+name Nativa
+
+ip dhcp snooping 
+ip dhcp snooping vlan 500,300
+no ip dhcp snooping information option
+ip arp inspection vlan 500,300
+
+interface range f0/23-24
+channel-group 1 mode active
+ip dhcp snooping trust
+ip arp inspection trust
+shutdown
+
+interface po1
+switchport mode trunk 
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+no shutdown
+exit
+
+interface g0/1
+switchport mode trunk 
+switchport trunk native vlan 999
+switchport trunk allowed vlan 999,300,500
+switchport nonegotiate
+ip dhcp snooping trust
+ip arp inspection trust
+no shutdown
+exit
+
+interface range fa0/1-8
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+
+interface range fa0/10-22
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+
+interface gi0/2
+switchport mode access
+switchport access vlan 777
+shutdown
+exit
+
+interface f0/9
+switchport mode access
+switchport access vlan 500
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+
