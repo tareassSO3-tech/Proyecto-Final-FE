@@ -1,0 +1,89 @@
+R3-DHCP
+
+enable
+conf t
+hostname R3-DHCP
+banner motd #Manuel Eduardo Maria 2026-0519#
+no ip domain-lookup
+
+interface g0/0/0
+ip address 5.19.75.101 255.255.255.252
+description conexion a R1
+no shutdown
+exit
+
+interface g0/1/0
+ip address 5.19.75.105 255.255.255.252
+description conexion a R2
+no shutdown
+exit
+
+interface g0/2/0
+ip address 5.19.75.97 255.255.255.252
+description conexion a SMC1
+no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+ip route 5.19.75.32 255.255.255.224 5.19.75.102
+ip route 5.19.64.0 255.255.248.0 5.19.75.102
+ip route 5.19.75.32 255.255.255.224 5.19.75.106
+ip route 5.19.64.0 255.255.248.0 5.19.75.106
+
+ip route 5.19.74.128 255.255.255.128 5.19.75.98
+ip route 5.19.74.0 255.255.255.128 5.19.75.98
+ip route 5.19.75.0 255.255.255.224 5.19.75.98
+ip route 5.19.75.64 255.255.255.224 5.19.75.98
+ip route 5.19.72.0 255.255.254.0 5.19.75.98
+
+ip dhcp excluded-address 5.19.74.129 5.19.74.138
+ip dhcp excluded-address 5.19.74.1 5.19.74.10
+ip dhcp excluded-address 5.19.75.1 5.19.74.10
+ip dhcp excluded-address 5.19.75.65 5.19.74.74
+ip dhcp excluded-address 5.19.72.1 5.19.72.1
+ip dhcp excluded-address 5.19.75.33 5.19.74.42
+ip dhcp excluded-address 5.19.64.1 5.19.64.10
+
+ip dhcp pool VLAN2
+network 5.19.74.128 255.255.255.128
+default-router 5.19.74.129
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN3
+network 5.19.74.0 255.255.255.128
+default-router 5.19.74.1
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN4
+network 5.19.75.0 255.255.255.224
+default-router 5.19.75.1
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN5
+network 5.19.75.64 255.255.255.224
+default-router 5.19.75.65
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN6
+network 5.19.72.0 255.255.254.0
+default-router 5.19.72.1
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN500
+network 5.19.75.32 255.255.255.224
+default-router 5.19.75.33
+dns-server 5.19.74.131
+exit
+
+ip dhcp pool VLAN300
+network 5.19.64.0 255.255.248.0
+default-router 5.19.64.1
+dns-server 5.19.74.131
+exit
+
